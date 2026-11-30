@@ -83,6 +83,9 @@
   <p class="subtitle">Start an instant voice call directly in your browser—no phone number needed.</p>
 
   <input type="text" id="userName" placeholder="Your name (optional)">
+  <input type="text" id="propertyType" placeholder="Property type (e.g., apartment)">
+  <input type="text" id="address" placeholder="Property address">
+  <input type="text" id="details" placeholder="Additional details (optional)">
 
   <button id="callBtn">Request a Call Now</button>
   <button id="endBtn">End Call</button>
@@ -93,7 +96,6 @@
 <script type="module">
   import Vapi from "https://esm.sh/@vapi-ai/web";
 
-  // REPLACE THESE WITH YOUR VAPI PUBLIC KEY & ASSISTANT ID
   const VAPI_PUBLIC_KEY = "c0a6557b-74ea-4a99-88d8-c4427147f32a";
   const ASSISTANT_ID = "318a14a7-d5f5-4662-a352-b75babb2df69";
 
@@ -103,19 +105,26 @@
   const endBtn = document.getElementById("endBtn");
   const statusMsg = document.getElementById("statusMsg");
   const userNameInput = document.getElementById("userName");
+  const propertyTypeInput = document.getElementById("propertyType");
+  const addressInput = document.getElementById("address");
+  const detailsInput = document.getElementById("details");
 
   callBtn.addEventListener("click", async () => {
     callBtn.disabled = true;
     statusMsg.textContent = "Requesting microphone & connecting...";
 
-    const userName = userNameInput.value.trim();
+    const name = userNameInput.value.trim();
+    const propertyType = propertyTypeInput.value.trim();
+    const address = addressInput.value.trim();
+    const details = detailsInput.value.trim();
 
     try {
       await vapi.start(ASSISTANT_ID, {
         variableValues: {
           name: name || "Website Visitor",
           propertyType: propertyType || "apartment",
-          address: address || "25 grand parade, green lanes, london"
+          address: address || "25 grand parade, green lanes, london",
+          details: details || ""
         }
       });
     } catch (err) {

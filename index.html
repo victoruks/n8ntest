@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Workflow Trigger Form</title>
+  <title>Talk to Our AI Assistant</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -19,16 +19,16 @@
     .card {
       background: #161b22;
       border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 28px;
+      border-radius: 12px;
+      padding: 32px;
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
+      text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
-    h2 { margin-top: 0; font-size: 1.4rem; }
-    p.subtitle { color: #8b949e; font-size: 0.9rem; margin-bottom: 20px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; }
-    input, select, textarea {
+    h2 { margin-top: 0; font-size: 1.5rem; }
+    p.subtitle { color: #8b949e; font-size: 0.95rem; margin-bottom: 24px; line-height: 1.4; }
+    input {
       width: 100%;
       padding: 10px 12px;
       margin-bottom: 16px;
@@ -38,107 +38,114 @@
       color: #e6edf3;
       font-size: 0.95rem;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: #58a6ff;
-    }
+    input:focus { outline: none; border-color: #58a6ff; }
     button {
       width: 100%;
-      padding: 12px;
-      background-color: #238636;
-      color: #ffffff;
+      padding: 14px;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.2s;
+      transition: all 0.2s;
     }
-    button:hover { background-color: #2ea043; }
-    button:disabled { background-color: #30363d; cursor: not-allowed; }
+    #callBtn { background-color: #238636; color: #ffffff; }
+    #callBtn:hover { background-color: #2ea043; }
+    #callBtn:disabled { background-color: #30363d; cursor: not-allowed; }
+    #endBtn { background-color: #da3633; color: #ffffff; display: none; }
+    #endBtn:hover { background-color: #f85149; }
     .status {
-      margin-top: 16px;
-      padding: 10px;
-      border-radius: 6px;
+      margin-top: 18px;
       font-size: 0.85rem;
-      display: none;
-      text-align: center;
+      color: #8b949e;
+      min-height: 20px;
     }
-    .status.success { display: block; background: rgba(46, 160, 67, 0.15); border: 1px solid #2ea043; color: #3fb950; }
-    .status.error { display: block; background: rgba(248, 81, 73, 0.15); border: 1px solid #f85149; color: #ff7b72; }
+    .live-indicator {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: #3fb950;
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
   </style>
 </head>
 <body>
 
 <div class="card">
-  <h2>Run Workflow</h2>
-  <p class="subtitle">Submit data directly to your webhook endpoint.</p>
+  <h2>Live Voice Assistant</h2>
+  <p class="subtitle">Start an instant voice call directly in your browser—no phone number needed.</p>
 
-  <form id="workflowForm">
-    <label for="name">Full Name</label>
-    <input type="text" id="name" name="name" placeholder="Jane Doe" required>
+  <input type="text" id="userName" placeholder="Your name (optional)">
 
-    <label for="email">Email Address</label>
-    <input type="email" id="email" name="email" placeholder="jane@example.com" required>
+  <button id="callBtn">Request a Call Now</button>
+  <button id="endBtn">End Call</button>
 
-    <label for="action">Workflow Action</label>
-    <select id="action" name="action">
-      <option value="process_lead">Process New Lead</option>
-      <option value="generate_report">Generate Report</option>
-      <option value="send_alert">Send Notification</option>
-    </select>
-
-    <label for="notes">Payload / Notes</label>
-    <textarea id="notes" name="notes" rows="3" placeholder="Enter details for your workflow..."></textarea>
-
-    <button type="submit" id="submitBtn">Trigger Workflow</button>
-    <div id="statusMsg" class="status"></div>
-  </form>
+  <div id="statusMsg" class="status">Ready to connect</div>
 </div>
 
-<script>
-  // REPLACE THIS URL WITH YOUR ACTUAL N8N WEBHOOK URL
-  const WEBHOOK_URL = "https://your-n8n-instance.com/webhook/your-webhook-id";
+<script type="module">
+  import Vapi from "https://esm.sh/@vapi-ai/web";
 
-  const form = document.getElementById("workflowForm");
+  // REPLACE THESE WITH YOUR VAPI PUBLIC KEY & ASSISTANT ID
+  const VAPI_PUBLIC_KEY = "c0a6557b-74ea-4a99-88d8-c4427147f32a";
+  const ASSISTANT_ID = "318a14a7-d5f5-4662-a352-b75babb2df69";
+
+  const vapi = new Vapi(VAPI_PUBLIC_KEY);
+
+  const callBtn = document.getElementById("callBtn");
+  const endBtn = document.getElementById("endBtn");
   const statusMsg = document.getElementById("statusMsg");
-  const submitBtn = document.getElementById("submitBtn");
+  const userNameInput = document.getElementById("userName");
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Sending...";
-    statusMsg.className = "status";
+  callBtn.addEventListener("click", async () => {
+    callBtn.disabled = true;
+    statusMsg.textContent = "Requesting microphone & connecting...";
 
-    // Gather form data into a clean JSON object
-    const payload = {
-      name: document.getElementById("name").value,
-      email: document.getElementById("email").value,
-      action: document.getElementById("action").value,
-      notes: document.getElementById("notes").value,
-      submittedAt: new Date().toISOString()
-    };
+    const userName = userNameInput.value.trim();
 
     try {
-      const response = await fetch(WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+      await vapi.start(ASSISTANT_ID, {
+        variableValues: {
+          customerName: userName || "Website Visitor"
+        }
       });
-
-      if (!response.ok) throw new Error(`Server responded with ${response.status}`);
-
-      statusMsg.textContent = "Workflow triggered successfully!";
-      statusMsg.classList.add("success");
-      form.reset();
-    } catch (error) {
-      statusMsg.textContent = "Error: Check your Webhook URL and CORS settings.";
-      statusMsg.classList.add("error");
-      console.error(error);
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Trigger Workflow";
+    } catch (err) {
+      console.error("Failed to start Vapi call:", err);
+      statusMsg.textContent = "Connection failed. Check mic permissions and Vapi keys.";
+      callBtn.disabled = false;
     }
+  });
+
+  endBtn.addEventListener("click", () => {
+    vapi.stop();
+  });
+
+  vapi.on("call-start", () => {
+    callBtn.style.display = "none";
+    callBtn.disabled = false;
+    endBtn.style.display = "block";
+    statusMsg.innerHTML = '<span class="live-indicator"></span>Call in progress — speak now';
+  });
+
+  vapi.on("call-end", () => {
+    endBtn.style.display = "none";
+    callBtn.style.display = "block";
+    statusMsg.textContent = "Call ended.";
+  });
+
+  vapi.on("error", (error) => {
+    console.error("Vapi error:", error);
+    endBtn.style.display = "none";
+    callBtn.style.display = "block";
+    callBtn.disabled = false;
+    statusMsg.textContent = "Call error — see browser console for details.";
   });
 </script>
 

@@ -113,7 +113,9 @@
     try {
       await vapi.start(ASSISTANT_ID, {
         variableValues: {
-          customerName: userName || "Website Visitor"
+          name: name || "Website Visitor",
+          propertyType: propertyType || "apartment",
+          address: address || "25 grand parade, green lanes, london"
         }
       });
     } catch (err) {

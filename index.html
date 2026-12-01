@@ -1,5 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+<div id="n8n-chat"></div>
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+  createChat({
+    webhookUrl: 'https://n8n.systemsolutions123.uk/webhook/cd9e3784-1a2f-4319-910c-d11124bcaeba/chat',
+    mode: 'window',
+    initialMessages: [
+      'Hi! Ask me about solar pricing, batteries, or booking a home visit.'
+    ]
+  });
+</script>
+  
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">

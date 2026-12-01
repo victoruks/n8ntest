@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">  
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Talk to Our AI Assistant</title>
+  <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-    
       background-color: #0d1117;
       color: #e6edf3;
       display: flex;
@@ -16,20 +16,6 @@
       min-height: 100vh;
       margin: 0;
       padding: 20px;
-
-      <link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
-<div id="n8n-chat"></div>
-<script type="module">
-  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
-
-  createChat({
-    webhookUrl: 'https://n8n.systemsolutions123.uk/webhook/cd9e3784-1a2f-4319-910c-d11124bcaeba/chat',
-    mode: 'window',
-    initialMessages: [
-      'Hi! Ask me about solar pricing, batteries, or booking a home visit.'
-    ]
-  });
-</script>
     }
     .card {
       background: #161b22;
@@ -107,6 +93,20 @@
 
   <div id="statusMsg" class="status">Ready to connect</div>
 </div>
+
+<div id="n8n-chat"></div>
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+
+  createChat({
+    webhookUrl: 'https://n8n.systemsolutions123.uk/webhook/cd9e3784-1a2f-4319-910c-d11124bcaeba/chat',
+    target: '#n8n-chat',
+    mode: 'window',
+    initialMessages: [
+      'Hi! Ask me about solar pricing, batteries, or booking a home visit.'
+    ]
+  });
+</script>
 
 <script type="module">
   import Vapi from "https://esm.sh/@vapi-ai/web";
